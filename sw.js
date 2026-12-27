@@ -1,8 +1,8 @@
 // מטמון לעבודה בלי אינטרנט. להעלות VERSION יחד עם שם קובץ ה-HTML
-const VERSION = '0.2.1';
+const VERSION = '0.3.0';
 const PREFIX = 'soundboard-'; // אותו דומיין משותף לפרויקטים אחרים ב-GitHub Pages, לכן מוחקים רק את שלנו
 const CACHE = PREFIX + VERSION;
-const FILES = ['./', 'index.html', `soundboard-v${VERSION}.html`, 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-mask-512.png'];
+const FILES = ['./', 'index.html', 'remote.html', 'lib/qrcode.js', `soundboard-v${VERSION}.html`, 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-mask-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

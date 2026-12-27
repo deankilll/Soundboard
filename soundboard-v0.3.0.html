@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>סאונדבורד 0.2.1</title>
+<title>סאונדבורד 0.3.0</title>
 <meta name="theme-color" content="#16171d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="סאונדבורד">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png?v=0.2.1">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=0.2.1">
-<script>try{if(localStorage.getItem('soundboard.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="icon" href="icons/icon-192.png?v=0.3.0">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=0.3.0">
+<script>
+// ?remote = שלט. בלי manifest, כדי שמסך הבית של האייפון ישמור את כתובת השלט ולא את הלוח
+const REMOTE=new URLSearchParams(location.search).has('remote');
+if(REMOTE){document.documentElement.dataset.remote='1';document.title='שלט סאונדבורד';document.querySelector('[name=apple-mobile-web-app-title]').content='שלט'}
+else document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
+try{if(localStorage.getItem(REMOTE?'soundboard.remote.theme':'soundboard.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <style id="css">
 :root{--bg:#16171d;--panel:#22242d;--soft:#30333f;--line:#4a4e5e;--ink:#f3f3f6;--mut:#b0b4c3;--hit:#fff;--hitink:#1b1c22;--dark:#1b1c22;--main:#ffd23f;--bad:#ff7a6b;--ok:#6fd36b;
 --font:ui-rounded,system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;color-scheme:dark}
@@ -187,6 +191,15 @@ dialog.ed{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:env(
 .folders .over{background:var(--main)!important;color:var(--dark)!important}
 .pad.lift{opacity:.45}
 @media(min-width:1200px){.toast{inset:auto auto 0 0;max-width:36vw;border-radius:0 14px 0 0}}
+.qr{align-self:center;background:#fff;border-radius:14px;padding:6px;width:min(272px,70vw);aspect-ratio:1;display:grid;place-items:center;color:#1b1c22}.qr svg{width:100%;height:100%;stroke:none;fill:#000}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:6px 14px;padding-inline-end:6px}
+.dev span{display:block;color:var(--mut);font-size:15px;font-weight:500}.dev.on span{color:var(--ink)}.dev .btn{background:var(--panel);min-height:44px;padding:0 14px}
+.bar1{position:fixed;z-index:38;inset:auto 0 0 0;min-height:64px;background:var(--main);color:var(--dark);display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;text-align:center;width:100%}
+.bar1 svg{width:26px;height:26px;flex:none}
+.off1{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:color-mix(in srgb,var(--bg) 84%,transparent)}
+.off1 svg{width:64px;height:64px;color:var(--bad)}.off1 b{font-size:24px;line-height:1.2}.off1 p{color:var(--mut);font-size:17px;max-width:20em}.off1.wait svg{color:var(--mut)}
+[data-remote] #add,[data-remote] .foot>.btn,[data-remote] .slot,[data-remote] .empty .btn{display:none}
+[data-remote] .top{grid-template-columns:1fr 1fr}[data-remote] .foot{min-height:44px;color:var(--mut);font-size:15px}[data-remote] .top .t{display:inline}
 .mini{padding:0}
 .mini .mt{flex:none;padding:8px}.mini .mt .btn{width:100%}.mini .folders{padding:0 8px 8px}
 .fr{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:6px}.fr.new{grid-template-columns:minmax(0,1fr) auto}
@@ -202,15 +215,16 @@ dialog.ed{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:env(
   <label class="vol"><span id="volIcon"></span><input type="range" id="vol" min="0" max="100" step="1"></label>
 </header>
 <nav class="folders" id="folders" aria-label="תיקיות" hidden></nav>
-<main class="wrap"><div class="board" id="board"></div><div class="empty" id="empty" hidden></div></main>
+<main class="wrap"><div class="board" id="board"></div><div class="empty" id="empty" hidden></div><div class="off1" id="off" role="status" hidden></div></main>
 <footer class="foot">
   <button class="btn" id="editBtn" aria-pressed="false"></button>
   <span class="slot"><button class="btn" id="sortBtn" aria-pressed="false"></button><button class="btn" id="allBtn"></button></span>
   <span class="slot"><button class="btn" id="setBtn"></button><button class="btn" id="selBtn" aria-pressed="false"></button></span>
   <span class="slot"><button class="btn" id="miniBtn" aria-pressed="false" hidden></button><button class="btn" id="folBtn"></button><button class="btn" id="movBtn"></button></span>
-  <span class="ver" id="ver"></span>
+  <span id="rst"></span><span class="ver" id="ver"></span>
 </footer>
 <div class="toast" id="toast" role="status" hidden></div>
+<button class="bar1" id="lockBar" hidden></button>
 <div class="drop" id="drop" hidden></div>
 <dialog id="dlg"></dialog>
 <input type="file" id="pick" multiple hidden accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.mp4,.mov,.m4v,.webm,.ogg,.flac,.aif,.aiff,.caf">
@@ -290,7 +304,7 @@ if(typeof document==='undefined')onmessage=e=>{const{id,job}=e.data;try{const r=
 
 <script id="app">
 'use strict';
-const VERSION='0.2.1';
+const VERSION='0.3.0';
 const T={add:'הוספה',stop:'עצירה',vol:'עוצמה כללית',edit:'עריכה',done:'סיום',mini:'חלון קטן',set:'הגדרות',close:'סגירה',cancel:'ביטול',save:'שמירה',ok:'אישור',del:'מחיקה',
  addT:'הוספת סאונד',file:'קובץ',rec:'הקלטה',drop:'לשחרר כאן',starters:'סאונדים להתחלה',
  editT:'עריכת סאונד',play:'האזנה',silBack:'החזרת השקט',silCut:'חיתוך השקט',zoomIn:'תקריב',zoomOut:'הכול',name:'שם',color:'צבע',icon:'ציור',key:'מקש',noKey:'ללא',stack:'אפשר ברצף',gain:'עוצמה',start:'התחלה',end:'סוף',
@@ -307,6 +321,8 @@ const T={add:'הוספה',stop:'עצירה',vol:'עוצמה כללית',edit:'ע
  fDel:n=>n===0?'התיקייה ריקה.':n===1?'הסאונד שבה יחזור לראשי.':`${n} הסאונדים שבה יחזרו לראשי.`,fDup:'כבר יש תיקייה בשם הזה',
  even:'ליישר הכול לאותה עוצמה',evenN:n=>n===0?'אין תיקונים ידניים. העוצמות יחושבו מחדש.':n===1?'סאונד אחד תוקן ידנית. התיקון שלו יתאפס.':`${n} סאונדים תוקנו ידנית. התיקונים שלהם יתאפסו.`,evenGo:'ליישר',evenDone:'הכול מיושר',evenBut:'חלשים יותר מהשאר, כדי לא לעוות:',undo:'ביטול היישור',undone:'התיקונים חזרו',
  toF:'העברה לתיקייה',ren:'שינוי שם',nS:n=>`${n} סאונדים`,gone:n=>n===1?'נמחק':`${n} סאונדים נמחקו`,fGone:'התיקייה נמחקה',undoB:'ביטול',
+ link:'חיבור טלפון',linkScan:'לסרוק במצלמה של הטלפון או האייפד',linkOn:n=>n===1?'מחובר':`${n} מחוברים`,linkOff:'לא מחובר',linkWait:'מתחבר לשירות התיווך',linkNone:'שירות התיווך לא עונה. מנסה שוב לבד.',linkUrl:'חיבור טלפון עובד רק כשהסאונדבורד פתוח מהאתר.',linkTab:'הסאונדבורד פתוח גם בחלון אחר, והוא מחובר לשלט. לסגור אותו או לחבר משם.',cut:'ניתוק',cutDone:n=>`${n} נותק`,ms:n=>`כ-${n} אלפיות שנייה`,
+ lockMac:'ללחוץ כאן כדי שהשלט יוכל לנגן',rOn:'מחובר למק',r:{conn:['מתחבר למק',''],off:['אין חיבור למק','מתחבר לבד כשהסאונדבורד פתוח במק.'],sig:['אין חיבור לשירות התיווך','לבדוק שיש אינטרנט. מנסה שוב לבד.'],net:['המק נמצא, אבל הרשת לא מאפשרת חיבור ישיר','שני המכשירים צריכים להיות על אותו Wi-Fi.'],gone:['השלט נותק מהמק','כדי לחבר שוב: הגדרות במק, חיבור טלפון, ולסרוק.'],key:['השלט עוד לא מחובר','לסרוק את הקוד שבמק: הגדרות, חיבור טלפון.'],moved:['השלט פתוח בחלון אחר','ללחוץ כאן כדי להמשיך מכאן.'],lock:['צריך ללחוץ פעם אחת במק','הדפדפן במק לא מנגן לפני לחיצה בסאונדבורד.'],ver:['גרסה אחרת במק','לרענן את הסאונדבורד במק וכאן.']},
  s1:'בא-דום-טססס',s2:'תשובה נכונה',s3:'טעות',s4:'צופר'};
 const COLORS=['#ff7a6b','#ffa63d','#ffd23f','#7dd87a','#37cdbe','#62b2ff','#b59cfc','#ff8cc6'],COLOR_N=['אדום','כתום','צהוב','ירוק','טורקיז','כחול','סגול','ורוד'];
 const FACE='<circle cx="12" cy="12" r="9"/>',EYES='<path d="M9 9.500v.6M15 9.500v.6"/>';
@@ -349,7 +365,7 @@ const ICONS={ // שם: [ציור, תווית]
  sleep:['<path d="M4 5h7l-7 8h7M14 12h6l-6 7h6"/>','שינה'],
  phone:['<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>','טלפון'],
  mic:['<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>','מיקרופון']};
-const UI={home:'<path d="M4 11l8-7 8 7v9H4z"/>',plus:'<path d="M12 4v16M4 12h16"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.500"/>',play:'<path d="M8 5l11 7-11 7z"/>',pen:'<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7L17 10.500"/>',done:'<path d="M5 13l4.500 4.500L19 7"/>',
+const UI={phone:'<rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M11 18h2"/>',nolink:'<path d="M4 4l16 16M5 12.500a10 10 0 0 1 4-2.300M2 9a15 15 0 0 1 4.500-3M19 12.500a10 10 0 0 0-3-2M22 9a15 15 0 0 0-11-3.900M8.500 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.500" r=".600"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/>',plus:'<path d="M12 4v16M4 12h16"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.500"/>',play:'<path d="M8 5l11 7-11 7z"/>',pen:'<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7L17 10.500"/>',done:'<path d="M5 13l4.500 4.500L19 7"/>',
  mini:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 10h4v7h-4z"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
  file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M10.500 16.500v-5l4-1v5"/>',down:'<path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/>',up:'<path d="M12 16V5M7 9.500l5-5 5 5M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>',moon:'<path d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>'};
 Object.assign(UI,{folder:'<path d="M3 6.500h6.500l2 2.500H21v10.500H3z"/>',sel:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.500l3 3 5.500-6.500"/>',move:'<path d="M3 6.500h6.500l2 2.500H21v10.500H3zM15.500 14.200h-7M11 11.500l-2.800 2.700 2.800 2.800"/>',updown:'<path d="M7 9.500l5-5 5 5M7 14.500l5 5 5-5"/>',au:'<path d="M12 19V5M6 11l6-6 6 6"/>',ad:'<path d="M12 5v14M6 13l6 6 6-6"/>',even:'<path d="M4 9h16M4 15h16"/>',undo:'<path d="M9 6L4.500 10.500 9 15M5 10.500h9a5 5 0 0 1 0 10h-3"/>'});
@@ -358,7 +374,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&'
 const KEYS=[...'1234567890'].map(d=>'Digit'+d).concat([...'QWERTYUIOPASDFGHJKLZXCVBNM'].map(l=>'Key'+l));
 const keyLabel=c=>c?c.replace(/^(Key|Digit)/,''):'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
-const store={get:(k,d)=>{try{return localStorage.getItem('soundboard.'+k)??d}catch{return d}},set:(k,v)=>{try{v==null?localStorage.removeItem('soundboard.'+k):localStorage.setItem('soundboard.'+k,v)}catch{}}};
+const PRE=REMOTE?'soundboard.remote.':'soundboard.'; // לשלט הגדרות משלו, כדי לא לגעת בלוח ששמור במכשיר
+const store={get:(k,d)=>{try{return localStorage.getItem(PRE+k)??d}catch{return d}},set:(k,v)=>{try{v==null?localStorage.removeItem(PRE+k):localStorage.setItem(PRE+k,v)}catch{}}};
 class Bad extends Error{constructor(code){super(T[code]);this.code=code}}
 
 /* ---------- אחסון ---------- */
@@ -381,7 +398,7 @@ function makeCtx(){
  const pre=ac.createGain(),sh=ac.createWaveShaper(),N=8001,c=new Float32Array(N),k=DSP.lin(-1)+.002;pre.gain.value=.25;
  for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*4,a=Math.abs(x);c[i]=a<=k?x:Math.sign(x)*(k+(1-k)*Math.tanh((a-k)/(1-k)))}
  sh.curve=c;master.connect(pre).connect(sh).connect(ac.destination);
- ac.onstatechange=()=>{if(ac.state!=='running'&&ac.state!=='closed'&&wasRunning){voices=[];group=null;paint()}wasRunning=ac.state==='running'};
+ ac.onstatechange=()=>{if(ac.state!=='running'&&ac.state!=='closed'&&wasRunning){voices=[];group=null;paint()}wasRunning=ac.state==='running';onPaint()};
  wasRunning=false;if(old)try{old.close()}catch{}
 }
 let wasRunning=false;
@@ -535,7 +552,7 @@ const padHtml=s=>`<button class="pad" data-id="${s.id}" style="--c:${COLORS[s.co
 function draw(){
  if(cur&&cur!==ALL&&!folders.some(f=>f.id===cur))setCur('');drawFolders();
  const l=shown();for(const r of roots()){r.innerHTML=l.map(padHtml).join('');layout(r)}
- $('#empty').hidden=l.length>0;$('#empty').classList.toggle('line',sounds.length>0);const t=sounds.length&&!l.length?T.none(cur):'';$('#e0').textContent=t;const mn=miniWin&&!miniWin.closed&&miniWin.document.getElementById('none');if(mn){mn.textContent=t;mn.hidden=!t}paint();paintErr();paintSel()}
+ $('#empty').hidden=l.length>0;$('#empty').classList.toggle('line',sounds.length>0);const t=sounds.length&&!l.length?T.none(cur):'';$('#e0').textContent=t;const mn=miniWin&&!miniWin.closed&&miniWin.document.getElementById('none');if(mn){mn.textContent=t;mn.hidden=!t}paint();paintErr();paintSel();onDraw()}
 function setCur(id){cur=id;store.set('folder',id||null)}
 const navs=()=>miniWin&&!miniWin.closed?[$('#folders'),miniWin.document.getElementById('folders')].filter(Boolean):[$('#folders')];
 function drawFolders(){for(const n of navs()){n.hidden=!folders.length;const x=n.scrollLeft;
@@ -573,14 +590,15 @@ function fitName(text,W,H,max){mc.font='700 100px '+fam;const words=text.split(/
  for(let k=words.length-1;k>0;k--)if(lines(min,k)*min*1.15<=H)return{px:min,text:words.slice(0,k).join(' ')+'…'};
  return{px:Math.max(6,Math.min(min,W/(ws[0]+(words.length>1?1:0)))),text:words[0]+(words.length>1?'…':'')}}
 let raf=0;
-function paint(){const on=new Set(voices.map(v=>v.id));for(const r of roots())for(const p of r.children)p.classList.toggle('on',on.has(p.dataset.id));if(voices.length&&!raf)raf=requestAnimationFrame(tick)}
+let onDraw=()=>{},onPaint=()=>{}; // המק מעדכן דרכם את השלטים
+function paint(){onPaint();const on=new Set(voices.map(v=>v.id));for(const r of roots())for(const p of r.children)p.classList.toggle('on',on.has(p.dataset.id));if(voices.length&&!raf)raf=requestAnimationFrame(tick)}
 function tick(){raf=0;const v=voices.at(-1);if(!v)return;const k=Math.min(1,(ac.currentTime-v.t)/v.d);
  for(const r of roots()){const b=r.querySelector('.pad.on .bar i');if(b)b.style.transform=`scaleX(${k})`}
  if(ed&&ed.playing===v)ed.head(k);
  // חלון ראשי מוסתר לא מקבל פריימים, ולכן הפס בחלון הקטן מתקדם מהשעון שלו
  const w=document.hidden&&miniWin&&!miniWin.closed?miniWin:window;raf=w.requestAnimationFrame(tick)}
 document.addEventListener('visibilitychange',()=>{if(raf){raf=0;if(voices.length)tick()}if(!document.hidden)revive()});
-function paintErr(){for(const r of roots())for(const p of r.children)p.classList.toggle('err',failed.has(p.dataset.id))}
+function paintErr(){onDraw();for(const r of roots())for(const p of r.children)p.classList.toggle('err',failed.has(p.dataset.id))}
 
 /* ---------- לחיצות ומקשים ---------- */
 function bindBoard(r){
@@ -774,8 +792,8 @@ async function openEditor(id){
 /* ---------- הגדרות וגיבוי ---------- */
 function openSet(){stopAll();const th=document.documentElement.dataset.theme,last=store.get('backupAt');
  const opt=(v,i,t)=>`<button class="btn big" style="min-height:84px" data-a="theme" data-v="${v}" aria-pressed="${th===v}">${ui(i)}${t}</button>`;
- dialog('set',T.set,`<div class="two">${opt('dark','moon',T.dark)}${opt('light','sun',T.light)}</div><button class="btn ${store.get('dirty')?'main':''}" data-a="bk" ${sounds.length?'':'disabled'}>${ui('down')}${T.backup}</button><button class="btn" data-a="open">${ui('up')}${T.restore}</button><button class="btn" data-a="even" ${sounds.length?'':'disabled'}>${ui('even')}${T.even}</button>${store.get('undo')?`<button class="btn" data-a="undo">${ui('undo')}${T.undo}</button>`:''}<p class="sub">${last?T.last(new Date(+last).toLocaleDateString('he-IL')):T.never}</p><p class="sub">${T.version} <bdi>${VERSION}</bdi></p>`,'',false,
- {theme:b=>{setTheme(b.dataset.v);dlg.querySelectorAll('[data-a=theme]').forEach(x=>x.setAttribute('aria-pressed',x===b))},bk:async()=>{await saveBackup();if(dlgKind==='set')openSet()},open:()=>$('#pickBk').click(),even:evenAsk,undo:evenUndo})}
+ dialog('set',T.set,`<div class="two">${opt('dark','moon',T.dark)}${opt('light','sun',T.light)}</div><button class="btn ${store.get('dirty')?'main':''}" data-a="bk" ${sounds.length?'':'disabled'}>${ui('down')}${T.backup}</button><button class="btn" data-a="open">${ui('up')}${T.restore}</button><button class="btn" data-a="even" ${sounds.length?'':'disabled'}>${ui('even')}${T.even}</button>${canHost?`<button class="btn" data-a="link">${ui('phone')}${T.link}${hub.count()?`<span class="n2">(${T.linkOn(hub.count())})</span>`:''}</button>`:''}${store.get('undo')?`<button class="btn" data-a="undo">${ui('undo')}${T.undo}</button>`:''}<p class="sub">${last?T.last(new Date(+last).toLocaleDateString('he-IL')):T.never}</p><p class="sub">${T.version} <bdi>${VERSION}</bdi></p>`,'',false,
+ {theme:b=>{setTheme(b.dataset.v);dlg.querySelectorAll('[data-a=theme]').forEach(x=>x.setAttribute('aria-pressed',x===b))},bk:async()=>{await saveBackup();if(dlgKind==='set')openSet()},open:()=>$('#pickBk').click(),even:evenAsk,undo:evenUndo,link:openLink})}
 /* ---------- יישור הכול ---------- */
 function evenAsk(){const n=sounds.filter(s=>s.adj).length;dialog('even',T.even,`<p class="msg">${T.evenN(n)}</p>`,`<button class="btn main" data-a="go">${T.evenGo}</button><button class="btn" data-a="close">${T.cancel}</button>`,false,{go:()=>evenRun(()=>0)})}
 // מחשבים הכול בצד, ורק כשהכול מוכן שומרים ומחליפים בבת אחת
@@ -844,7 +862,7 @@ function openMove(){const ids=[...picked];if(!ids.length)return;
  const go=f=>{closeDlg();moveTo(ids,f?f.id:'')};
  dialog('move',T.moveT(ids.length),`<div class="pickf">${folders.length?`<button class="btn cur" data-a="to" data-v="">${T.main}</button>`:''}${folders.map(f=>`<button class="btn" data-a="to" data-v="${f.id}">${esc(f.name)}</button>`).join('')}</div>${newRow()}`,'',false,{to:b=>go(folders.find(f=>f.id===b.dataset.v))});
  $('#nf').onsubmit=e=>{e.preventDefault();const f=makeFolder(true);if(f)go(f)}}
-function setTheme(t){document.documentElement.dataset.theme=t;store.set('theme',t);$('meta[name=theme-color]').content=t==='light'?'#f1f1ee':'#16171d';if(miniWin&&!miniWin.closed)miniWin.document.documentElement.dataset.theme=t}
+function setTheme(t){document.documentElement.dataset.theme=t;store.set('theme',t);$('meta[name=theme-color]').content=t==='light'?'#f1f1ee':'#16171d';if(miniWin&&!miniWin.closed)miniWin.document.documentElement.dataset.theme=t;onDraw()}
 const MAGIC='SOUNDBOARD1\n';
 // מבנה הקובץ: MAGIC, אורך הכותרת (4 בתים), JSON, ואחריו כל קובצי המקור ברצף
 async function buildBackup(){const files=await tx('readonly',(s,f)=>f.getAll()),map=new Map(files.map(f=>[f.id,f])),list=sounds.filter(s=>map.has(s.id));
@@ -872,7 +890,179 @@ async function importAsk(file){
   if(rep){sounds=[];buffers.clear();failed.clear();setCur('');abc=b.settings.sort==='abc';store.set('sort',abc?'abc':null);store.set('undo',null);paintFoot();if(b.settings.theme==='dark'||b.settings.theme==='light')setTheme(b.settings.theme);if(b.settings.vol>=0&&b.settings.vol<=100)setVol(b.settings.vol);store.set('dirty',null);dirtyDot()}else changed();
   sounds.push(...b.list.map(x=>x.m));store.set('init','1');keepStorage();draw();await loadAll();closeDlg();toast(T.bkDone(b.list.length))};
  ask()}
-function setVol(v){store.set('vol',v);const i=$('#vol');i.value=v;i.style.setProperty('--p',v+'%');if(ac)master.gain.setTargetAtTime(volGain(),ac.currentTime,.01)}
+function setVol(v){store.set('vol',v);const i=$('#vol');i.value=v;i.style.setProperty('--p',v+'%');if(master)master.gain.setTargetAtTime(volGain(),ac.currentTime,.01);onDraw()}
+
+/* ---------- שלט ----------
+ המק הוא היחיד שמנגן. השלט מקבל שמות, צבעים ותיקיות, ושולח לחיצות בערוץ WebRTC ישיר ברשת הביתית.
+ שירות התיווך (MQTT ציבורי) משמש רק למציאה הדדית, והכול בו מוצפן במפתח שב-QR. הוא רואה כתובות IP וערוץ עם שם אקראי */
+const BROKERS=window.__brokers||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],PROTO=1,LATE=400;
+const enc=new TextEncoder(),dec=new TextDecoder(),nap=t=>new Promise(r=>setTimeout(r,t));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const newKey=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const goodKey=k=>/^[\w-]{43}$/.test(k||'');
+const sha=t=>crypto.subtle.digest('SHA-256',enc.encode(t));
+// מכל מפתח נגזרים שם הערוץ, מפתח ההצפנה והודעת "נותקת". מהערוץ אי אפשר לחזור למפתח
+async function derive(k){const[a,b,c]=await Promise.all([sha('sb-topic|'+k),sha('sb-enc|'+k),sha('sb-gone|'+k)]);
+ return{k,topic:'sbrd/'+hex(a).slice(0,40),gone:hex(c),aes:await crypto.subtle.importKey('raw',b,'AES-GCM',false,['encrypt','decrypt'])}}
+async function seal(x,side,o){const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(side)},x.aes,enc.encode(JSON.stringify(o)))),r=new Uint8Array(12+d.length);r.set(iv);r.set(d,12);return r}
+async function unseal(x,side,d){try{return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:enc.encode(side)},x.aes,d.slice(12))))}catch{return null}}
+
+// לקוח MQTT 3.1.1 קטן. שני שירותים במקביל, כדי שנפילה של אחד לא תורגש
+function makeBus(onMsg,onUp){
+ const topics=new Set();let live=false,list=[];
+ const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
+ const pkt=(h,...parts)=>{let n=parts.reduce((a,p)=>a+p.length,0);const len=[];do{let b=n&127;n>>=7;if(n)b|=128;len.push(b)}while(n);const o=new Uint8Array(1+len.length+parts.reduce((a,p)=>a+p.length,0));o[0]=h;o.set(len,1);let i=1+len.length;for(const p of parts){o.set(p,i);i+=p.length}return o};
+ const send=(c,p)=>{if(c.ws?.readyState===1)c.ws.send(p)};
+ const sub=(c,l)=>l.length&&send(c,pkt(0x82,[0,1],...l.map(t=>[...str(t),0])));
+ function open(c){clearTimeout(c.timer);if(!live)return;let ws;try{ws=new WebSocket(c.url,'mqtt')}catch{return}c.ws=ws;c.up=false;ws.binaryType='arraybuffer';let buf=new Uint8Array(0);
+  c.timer=setTimeout(()=>{if(!c.up)ws.close()},10000);
+  ws.onopen=()=>send(c,pkt(0x10,[...str('MQTT'),4,2,0,150,...str('sb'+hex(crypto.getRandomValues(new Uint8Array(8))))]));
+  ws.onmessage=e=>{c.rx=Date.now();const d=new Uint8Array(e.data),j=new Uint8Array(buf.length+d.length);j.set(buf);j.set(d,buf.length);buf=j;
+   for(;;){let i=1,n=0,m=1,b;if(buf.length<2)return;do{if(i>=buf.length)return;b=buf[i++];n+=(b&127)*m;m*=128}while(b&128);if(n>300000)return ws.close();if(buf.length<i+n)return;const h=buf[0],p=buf.slice(i,i+n);buf=buf.slice(i+n);
+    if(h>>4===2){if(p[1])return ws.close();c.tries=0;topics.size?sub(c,[...topics]):up(c)}else if(h>>4===9)up(c);
+    else if(h>>4===3){const t=p[0]<<8|p[1];onMsg(dec.decode(p.slice(2,2+t)),p.slice(2+t+(h&6?2:0)))}}};
+  ws.onclose=()=>{if(c.ws!==ws)return;c.ws=null;c.up=false;clearTimeout(c.timer);if(live)c.timer=setTimeout(()=>open(c),Math.min(20000,700*2**(c.tries=(c.tries||0)+1)));onUp(false)}}
+ function up(c){const was=c.up;c.up=true;clearTimeout(c.timer);onUp(true,was)}
+ // שקע שמת בלי הודעה (שינה, החלפת רשת) מתגלה כי אין תשובה ל-ping
+ const check=c=>{if(!c.up)return;const t=Date.now();send(c,new Uint8Array([0xc0,0]));setTimeout(()=>{if(c.up&&!(c.rx>=t))c.ws?.close()},5000)};
+ setInterval(()=>live&&list.forEach(check),50000);
+ const kick=()=>{if(!live)return;for(const c of list)if(c.up)check(c);else if(!c.ws){c.tries=0;open(c)}};
+ addEventListener('online',kick);document.addEventListener('visibilitychange',()=>document.hidden||kick());
+ return{on(l){for(const t of[...topics])if(!l.includes(t)){topics.delete(t);for(const c of list)c.up&&send(c,pkt(0xa2,[0,2],str(t)))}const add=l.filter(t=>!topics.has(t));add.forEach(t=>topics.add(t));
+   if(!live){live=true;list=BROKERS.map(url=>({url}));list.forEach(open)}else for(const c of list)if(c.up)sub(c,add)},
+  off(){live=false;topics.clear();for(const c of list){clearTimeout(c.timer);const w=c.ws;c.ws=null;c.up=false;w&&w.close()}list=[]},
+  pub(t,d){for(const c of list)if(c.up)send(c,pkt(0x30,str(t),d))},ok:()=>list.some(c=>c.up),live:()=>live}}
+
+// חיבור ישיר בלבד: בלי STUN ובלי TURN, רק כתובות של הרשת הביתית
+const newPc=()=>new RTCPeerConnection({iceServers:[]});
+const gathered=pc=>pc.iceGatheringState==='complete'?Promise.resolve():Promise.race([nap(900),new Promise(ok=>pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&ok()))]);
+const say=(ch,o)=>{if(ch?.readyState!=='open')return;const t=JSON.stringify(o);try{if(t.length<15000)ch.send('='+t);else for(let i=0;i<t.length;i+=12000)ch.send((i+12000<t.length?'+':'=')+t.slice(i,i+12000))}catch(e){console.warn(e)}};
+const hear=(ch,f)=>{let b='';ch.onmessage=e=>{const d=String(e.data);b+=d.slice(1);if(b.length>4e6)b='';if(d[0]!=='=')return;const t=b;b='';let o;try{o=JSON.parse(t)}catch{return}f(o)}};
+
+/* --- המק --- */
+const canHost=!REMOTE&&matchMedia('(hover:hover) and (pointer:fine)').matches&&'RTCPeerConnection'in window&&!!window.crypto?.subtle;
+const hub=(()=>{
+ let devs=[],gone=[],pend=null,mine=false,asked=false,last='',lastPlay='',locked=false,ref=()=>{};
+ const conns=new Set(),map=new Map(); // map: ערוץ -> {x, d (מכשיר, או null כשזה קוד שעוד לא נסרק)}
+ const save=()=>{store.set('remotes',devs.length?JSON.stringify(devs.map(({id,k,name,old})=>({id,k,name,old}))):null);store.set('gone',gone.length?JSON.stringify(gone):null)};
+ const active=()=>[...conns].filter(c=>c.ready&&Date.now()-c.rx<5000);
+ const bus=makeBus((t,d)=>onMsg(t,d),up=>{if(up)for(const[,m]of map)if(m.d)seal(m.x,'r',{t:'here'}).then(b=>bus.pub(m.x.topic+'/r',b));ref()});
+ async function route(){map.clear();for(const d of devs)for(const k of[d.k,d.old])if(k)map.set((await derive(k)).topic,{x:await derive(k),d});if(pend)map.set(pend.topic,{x:pend,d:null});
+  const l=[...map.keys(),...gone.map(g=>g[0])].map(t=>t+'/h');mine&&l.length?bus.on(l):bus.off()}
+ // רק חלון אחד בדפדפן עונה לשלטים
+ function claim(){if(asked)return;asked=true;const go=()=>{mine=true;route();ref()};if(navigator.locks)navigator.locks.request('soundboard-host',()=>{go();return new Promise(()=>{})}).catch(go);else go()}
+ async function onMsg(t,data){t=t.slice(0,-2);const g=gone.find(g=>g[0]===t);if(g)return bus.pub(t+'/r',enc.encode(g[1]));
+  const m=map.get(t);if(!m)return;const o=await unseal(m.x,'h',data);if(!o||typeof o.s!=='string'||typeof o.sdp!=='string')return;
+  const c0=[...conns].find(c=>c.s===o.s);if(c0){if(c0.ans)bus.pub(t+'/r',c0.ans);return}
+  if([...conns].filter(c=>c.m===m).length>4)return;
+  const c={s:o.s,m,ready:false,rx:Date.now(),n:0,name:String(o.name||'').slice(0,30)||'טלפון',was:o.was,pc:newPc()};conns.add(c);
+  setTimeout(()=>c.ready||drop(c),20000);
+  c.pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(c.pc.connectionState))drop(c)};
+  c.pc.ondatachannel=e=>{const ch=e.channel;if(ch.label==='c'){c.ch=ch;ch.onopen=()=>opened(c);ch.onclose=()=>drop(c);if(ch.readyState==='open')opened(c)}hear(ch,x=>got(c,x,ch))};
+  try{await c.pc.setRemoteDescription({type:'offer',sdp:o.sdp});await c.pc.setLocalDescription();await gathered(c.pc);c.ans=await seal(m.x,'r',{s:c.s,v:PROTO,sdp:c.pc.localDescription.sdp});bus.pub(t+'/r',c.ans)}catch(e){console.warn('link',e);drop(c)}}
+ async function opened(c){if(c.ready||!conns.has(c))return;
+  if(!c.m.d){ // הקוד שבמסך: חד-פעמי. המכשיר מקבל מפתח קבוע משלו, ובמסך מופיע קוד חדש
+   if(c.m.x!==pend)return drop(c);
+   let d;for(const x of devs)if(c.was&&(await derive(x.k)).topic===c.was)d=x;
+   if(!d){const names=new Set(devs.map(d=>d.name));let n=c.name,i=2;while(names.has(n))n=c.name+' '+i++;d={id:uid(),k:newKey(),name:n};devs.push(d)}
+   d.old=pend.k;pend=dlgKind==='link'?await derive(newKey()):null;c.d=d;save();say(c.ch,{t:'key',k:d.k});await route()}
+  else c.d=c.m.d;
+  if(!devs.includes(c.d))return drop(c);
+  for(const o of conns)if(o!==c&&o.d===c.d){say(o.ch,{t:'moved'});const x=o;setTimeout(()=>drop(x),300);x.ready=false}
+  c.ready=true;c.rx=Date.now();say(c.ch,{t:'all',...board1()});say(c.ch,{t:'play',...play1()});audio();ref()}
+ function drop(c){if(!conns.delete(c))return;c.ready=false;try{c.pc.close()}catch{}ref()}
+ // מה עובר לשלט: שמות והגדרות תצוגה בלבד
+ const board1=()=>({v:PROTO,theme:document.documentElement.dataset.theme,vol:+store.get('vol','100'),abc,folders:folders.map(f=>({id:f.id,name:f.name})),bad:[...failed],sounds:sounds.map(s=>({id:s.id,name:s.name,color:s.color,icon:s.icon,key:s.key,folder:s.folder||'',order:s.order}))});
+ const play1=()=>{const l=voices.filter(v=>byId(v.id)),v=l.at(-1);return{lock:locked,on:[...new Set(l.map(v=>v.id))],id:v?.id,at:v?ac.currentTime-v.t:0,d:v?.d||0,key:v?.t||0}};
+ let q=0;const all=o=>{for(const c of conns)if(c.ready)say(c.ch,o)};
+ function sync(){if(!conns.size||q)return;q=1;queueMicrotask(()=>{q=0;const b=board1(),t=JSON.stringify(b);if(t!==last){last=t;all({t:'all',...b})}})}
+ function syncPlay(){if(!conns.size)return;const p=play1(),t=[p.lock,p.on,p.key,voices.length].join('|');if(t!==lastPlay){lastPlay=t;all({t:'play',...p})}}
+ // הדפדפן לא מנגן לפני לחיצה בדף. מודיעים במק ובשלט
+ let au=0;async function audio(){const my=++au;if(active().length||[...conns].some(c=>c.ready)){wake();if(ac.state!=='running')await nap(300);if(my!==au)return}
+  locked=[...conns].some(c=>c.ready)&&ac.state!=='running';$('#lockBar').hidden=!locked;syncPlay()}
+ async function press(c,o){const s=byId(o.id);if(!s||failed.has(s.id))return;const age=Date.now()-o.at;if(!(age<LATE))return; // לחיצה שהתעכבה בדרך לא מתנגנת
+  const t0=performance.now();
+  if(ac.state!=='running'){wake();for(let i=0;i<15&&ac.state!=='running';i++)await nap(15);if(ac.state!=='running')return audio();if(locked)audio()}
+  if(!buffers.has(s.id)){await Promise.race([loadSound(s),nap(300)]);if(!buffers.has(s.id))return}
+  if(performance.now()-t0+age>LATE+100||c.n!==o.n||!conns.has(c))return;play(s.id)}
+ function got(c,o,ch){c.rx=Date.now();
+  if(o.t==='ping'){say(ch,{t:'pong',a:o.a,b:Date.now()});c.ms=o.ms;if(dlgKind==='link'&&!c.sm){c.sm=1;ref()}return}
+  if(o.t==='key'&&c.d){delete c.d.old;save();route();return}
+  if(!c.ready||!c.d)return;
+  if(o.t==='vol'){const v=Math.round(+o.v);if(v>=0&&v<=100)setVol(v);return}
+  if((o.t==='press'||o.t==='stop')&&o.n>c.n){c.n=o.n;o.t==='stop'?stopAll():press(c,o)}}
+ async function cut(id){const d=devs.find(d=>d.id===id);if(!d)return;devs=devs.filter(x=>x!==d);for(const k of[d.k,d.old])if(k){const x=await derive(k);gone.push([x.topic,x.gone])}gone=gone.slice(-20);save();
+  for(const c of[...conns])if(c.d===d||c.m.d===d){say(c.ch,{t:'gone'});c.ready=false;setTimeout(()=>drop(c),300)}route();ref()}
+ try{devs=JSON.parse(store.get('remotes','[]')).filter(d=>goodKey(d.k));gone=JSON.parse(store.get('gone','[]'))}catch{}
+ if(canHost){onDraw=sync;onPaint=()=>{syncPlay();if(locked&&ac?.state==='running')audio()}}
+ setInterval(()=>{for(const c of conns)if(c.ready&&Date.now()-c.rx>45000)drop(c)},10000);
+ return{start(){if(devs.length||gone.length)claim()},count:()=>new Set(active().map(c=>c.d)).size,cut,
+  async open(f){ref=f;pend=await derive(newKey());claim();await route();f()},close(){ref=()=>{};pend=null;if(mine)route()},
+  view:()=>({mine,ok:bus.ok(),key:pend?.k,devs:devs.map(d=>{const c=active().find(c=>c.d===d);return{id:d.id,name:d.name,on:!!c,ms:c?.ms}})})}})();
+let qrLib;const loadQr=()=>qrLib||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/qrcode.js';s.onload=ok;s.onerror=()=>{qrLib=null;no()};document.head.append(s)});
+async function openLink(){
+ if(!/^https?:$/.test(location.protocol))return dialog('sum',T.link,`<p class="msg">${T.linkUrl}</p>`,`<button class="btn main" data-a="close">${T.ok}</button>`);
+ dialog('link',T.link,`<div class="qr" id="qr"></div><p class="msg" id="lkT"></p><div class="rows" id="devs"></div>`,'',false,{cut:b=>hub.cut(b.dataset.id)});
+ let shown='',t0=Date.now(),iv=setInterval(()=>show(),1000);
+ const show=()=>{if(dlgKind!=='link')return;const v=hub.view(),wait=Date.now()-t0<9000;
+  $('#lkT').textContent=v.mine?v.ok?T.linkScan:wait?T.linkWait:T.linkNone:wait&&Date.now()-t0<600?'':T.linkTab;$('#qr').style.opacity=v.mine&&v.ok?1:.15;
+  if(v.key&&v.key!==shown&&window.qrcode){shown=v.key;const q=qrcode(0,'M');q.addData(new URL('remote.html',location.href).href.split(/[?#]/)[0]+'#p='+v.key);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true})}
+  const h=v.devs.map(d=>`<div class="dev ${d.on?'on':''}"><div><bdi>${esc(d.name)}</bdi><span>${d.on?T.linkOn(1)+(d.ms!=null?' · '+T.ms(d.ms):''):T.linkOff}</span></div><button class="btn" data-a="cut" data-id="${d.id}">${T.cut}</button></div>`).join('');if($('#devs').dataset.h!==h){$('#devs').dataset.h=h;$('#devs').innerHTML=h}};
+ onClose=()=>{clearInterval(iv);hub.close()};
+ await loadQr().catch(e=>console.warn(e));if(dlgKind==='link')await hub.open(show)}
+$('#lockBar').innerHTML=ui('phone')+`<span>${T.lockMac}</span>`;$('#lockBar').onclick=wake;
+
+/* --- השלט --- */
+async function startRemote(){
+ const h=location.hash.match(/^#([pk])=(.+)$/),saved=store.get('key');let keys=[...new Set([h?.[2],saved])].filter(goodKey),x,pc,ch,fast,s='',offer=null,on=false,rx=0,off=0,rtt=0,n=0,pings=[],tries=0,state='',dead=false,busy=false,again=0,heard=false,volAt=0,lock=false,got1=false,upAt=0;
+ const addr=()=>history.replaceState(null,'','remote.html'+(keys[0]?'#'+(keys[0]===saved||keys[0]===store.get('key')?'k':h?.[1]||'k')+'='+keys[0]:''));addr();
+ const ua=navigator.userAgent,name=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(ua)?'Android':'מחשב';
+ const live=()=>on&&ch?.readyState==='open'&&Date.now()-rx<2500;
+ const clear=()=>{if(voices.length){voices=[];paint()}};
+ function show(k){if(k===state)return;state=k;const e=$('#off'),t=T.r[k];e.hidden=!t;$('#rst').textContent=k==='on'?T.rOn:'';e.classList.toggle('wait',k==='conn'||k==='lock'||k==='moved');
+  if(t){e.innerHTML=ui(k==='lock'||k==='moved'||k==='key'?'phone':'nolink')+`<b>${t[0]}</b><p>${t[1]}</p>`;if(k!=='lock')clear()}}
+ const ready=()=>show(lock?'lock':'on');
+ function hang(){clearTimeout(upAt);upAt=0;on=false;const p=pc;pc=ch=fast=null;offer=null;if(p){p.onconnectionstatechange=null;try{p.close()}catch{}}}
+ const bus=makeBus(async(t,d)=>{if(!x||t!==x.topic+'/r')return;if(d.length===64&&dec.decode(d)===x.gone)return revoked();
+   const my=x,o=await unseal(x,'r',d);if(!o||my!==x)return;if(o.t==='here'){if(!on)offer?bus.pub(x.topic+'/h',offer):connect();return}
+   if(o.s!==s||!pc||pc.signalingState!=='have-local-offer')return;heard=true;if(o.v!==PROTO){dead=true;hang();return show('ver')}offer=null;
+   try{await pc.setRemoteDescription({type:'answer',sdp:o.sdp})}catch(e){console.warn(e)}},
+  up=>{if(up&&offer)bus.pub(x.topic+'/h',offer)});
+ function revoked(){keys=keys.filter(k=>k!==x.k);if(store.get('key')===x.k)store.set('key',null);hang();bus.off();x=null;addr();if(keys.length){tries=0;connect()}else{dead=true;show('gone')}}
+ async function connect(){
+  if(dead||busy||document.hidden)return;busy=true;const my=++again;hang();
+  try{const k=keys[tries%keys.length];x=x?.k===k?x:await derive(k);bus.on([x.topic+'/r']);heard=false;
+   const p=pc=newPc();s=newKey().slice(0,16);const c=ch=p.createDataChannel('c'),f=fast=p.createDataChannel('p',{ordered:false,maxRetransmits:0});
+   for(const q of[c,f])hear(q,o=>pc===p&&got(o));c.onopen=()=>{if(pc!==p)return;on=true;rx=Date.now();pings=[];n=0;tries=0;ping()};c.onclose=()=>pc===p&&lost();p.onconnectionstatechange=()=>p.connectionState==='failed'&&pc===p&&lost();
+   await p.setLocalDescription();await gathered(p);if(pc!==p)return;
+   const was=store.get('key');offer=await seal(x,'h',{s,v:PROTO,name,sdp:p.localDescription.sdp,...h?.[1]==='p'&&k===h[2]&&was?{was:(await derive(was)).topic}:{}});bus.pub(x.topic+'/h',offer);
+   busy=false;for(let i=0;i<8;i++){await nap(i?1500:1000);if(my!==again||on||dead)return;if(offer)bus.pub(x.topic+'/h',offer);if(i>=2||tries)show(heard?i>=4?'net':state:bus.ok()?'off':'sig')}
+   if(!on&&my===again){tries++;connect()}
+  }catch(e){console.warn('link',e);await nap(1500)}finally{busy=false;if(!on&&my===again&&!pc&&!dead)setTimeout(()=>my===again&&connect(),500)}}
+ function lost(){if(dead)return;hang();show('off');connect()}
+ function ping(){if(fast?.readyState==='open')say(fast,{t:'ping',a:Date.now(),ms:rtt?Math.max(1,Math.round(rtt/2)):null})}
+ function got(o){rx=Date.now();
+  if(o.t==='pong'){const r=rx-o.a;pings.push([r,o.b-(o.a+rx)/2]);pings=pings.slice(-8);const b=pings.reduce((a,b)=>b[0]<a[0]?b:a);rtt=b[0];off=b[1];if(on&&got1){ready();if(!upAt)upAt=setTimeout(()=>on&&bus.off(),4000)}return}
+  if(o.t==='key'&&goodKey(o.k)){store.set('key',o.k);keys=[o.k];derive(o.k).then(d=>{x=d;bus.off();say(ch,{t:'key'})});addr();return}
+  if(o.t==='gone')return revoked();
+  if(o.t==='moved'){dead=true;hang();bus.off();return show('moved')}
+  if(o.t==='all'){if(o.v!==PROTO)return;sounds=o.sounds;folders=o.folders;abc=!!o.abc;failed.clear();o.bad.forEach(i=>failed.add(i));setTheme(o.theme==='light'?'light':'dark');if(Date.now()-volAt>500)local.vol(o.vol);draw();if(!got1){got1=true;showCur()}document.body.dataset.ready='1'}
+  if(o.t==='play'){lock=!!o.lock;const t=performance.now()/1000-rtt/2000;voices=o.on.filter(i=>i!==o.id).map(id=>({id,t:0,d:1}));if(o.id)voices.push({id:o.id,t:t-o.at,d:o.d||1});paint();for(const b of board.querySelectorAll('.pad:not(.on) .bar i'))b.style.transform='';if(on&&live())ready()}}
+ // הלחיצה נשלחת מיד ועוד פעמיים, כדי שחבילה אחת שאבדה ב-Wi-Fi לא תעלה בלחיצה. המק מתעלם מכפולות
+ function shoot(o){if(!live()||lock&&o.t==='press'){if(!live())show(state==='on'?'off':state);return}o.n=++n;o.at=Date.now()+off;const c=fast;for(const d of[0,12,35])d?setTimeout(()=>say(c,o),d):say(c,o);if(o.t==='stop')say(ch,o)}
+ const local={vol:setVol};
+ ac={get currentTime(){return performance.now()/1000},state:'running'};
+ play=id=>shoot({t:'press',id});stopAll=()=>shoot({t:'stop'});wake=()=>{};revive=()=>{};remind=()=>{};padMenu=()=>{};folderMenu=()=>{};
+ let vt=0,vv=0;$('#stop').onpointerdown=stopAll;$('#stop').onclick=e=>{if(!e.detail)stopAll()};
+ $('#vol').oninput=()=>{volAt=Date.now();vv=+$('#vol').value;$('#vol').style.setProperty('--p',vv+'%');if(!vt)vt=setTimeout(()=>{vt=0;if(live())say(ch,{t:'vol',v:vv})},30)};
+ $('#off').onclick=()=>{if(state==='moved'){dead=false;tries=0;show('conn');connect()}};
+ $('#off').addEventListener('pointerdown',e=>e.stopPropagation());
+ setInterval(()=>{if(dead||document.hidden)return;if(on){ping();if(Date.now()-rx>2500)show('off');if(Date.now()-rx>4000)lost()}},700);
+ // חזרה מנעילה או מאפליקציה אחרת: לא סומכים על החיבור עד שהמק עונה
+ const back=()=>{if(dead||document.hidden)return;if(!on)return connect();rx=Math.min(rx,Date.now()-2500);show('off');ping();const p=pc;setTimeout(()=>{if(pc===p&&on&&!live())lost()},900)};
+ document.addEventListener('visibilitychange',back);addEventListener('pageshow',e=>e.persisted&&back());addEventListener('online',back);addEventListener('offline',()=>on&&back());
+ if(!keys.length){dead=true;return show('key')}
+ show('conn');connect()}
 
 /* ---------- הפעלה ---------- */
 $('#add').innerHTML=ui('plus')+`<span class="t">${T.add}</span>`;$('#add').setAttribute('aria-label',T.add);$('#add').onclick=openAdd;
@@ -888,16 +1078,16 @@ $('#movBtn').innerHTML=ui('move')+`<span class="t">${T.move}</span><span class="
 $('#editBtn').onclick=()=>setEdit(!editing);$('#ver').textContent=VERSION;$('#drop').textContent=T.drop;
 $('#empty').innerHTML=ico('note')+`<p id="e0"></p><button class="btn main" id="e1">${T.add}</button><button class="btn" id="e2">${T.starters}</button>`;$('#e1').onclick=openAdd;$('#e2').onclick=async e=>{e.target.disabled=true;await starters();draw();e.target.disabled=false};
 $('#pick').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};$('#pickBk').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importAsk(f)};
-let dragN=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+let dragN=0;const hasFiles=e=>!REMOTE&&[...(e.dataTransfer?.types||[])].includes('Files');
 addEventListener('dragenter',e=>{if(hasFiles(e)){e.preventDefault();dragN++;if(!dlg.open)$('#drop').hidden=false}});
 addEventListener('dragleave',e=>{if(hasFiles(e)&&--dragN<=0){dragN=0;$('#drop').hidden=true}});
 addEventListener('dragover',e=>{if(hasFiles(e)){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
 addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;$('#drop').hidden=true;addFiles(e.dataTransfer.files)});
 addEventListener('pageshow',revive);addEventListener('focus',revive);
 bindDoc(document);bindBoard(board);bindFolders($('#folders'));new ResizeObserver(()=>{if(!drag)layout(board);ed?.redraw?.()}).observe(board);
-setEdit(false);setVol(+store.get('vol','100'));setTheme(document.documentElement.dataset.theme);dirtyDot();makeCtx();
-const boot=(async()=>{try{await openDb();sounds=(await dbAll()).sort((a,b)=>a.order-b.order);folders=(await dbFile(FKEY))?.list||[]}catch(e){console.warn(e);return toast(T.eDb)}
- if(!sounds.length&&!store.get('init'))await starters();store.set('init','1');draw();showCur();await loadAll()})();
+setEdit(false);setVol(+store.get('vol','100'));setTheme(document.documentElement.dataset.theme);if(!REMOTE){dirtyDot();makeCtx()}
+const boot=REMOTE?startRemote():(async()=>{try{await openDb();sounds=(await dbAll()).sort((a,b)=>a.order-b.order);folders=(await dbFile(FKEY))?.list||[]}catch(e){console.warn(e);return toast(T.eDb)}
+ if(!sounds.length&&!store.get('init'))await starters();store.set('init','1');draw();showCur();if(canHost)hub.start();await loadAll()})();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 </script>
 </body>
