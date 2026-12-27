@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>סאונדבורד 0.2.0</title>
+<title>סאונדבורד 0.2.1</title>
 <meta name="theme-color" content="#16171d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="סאונדבורד">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png?v=0.2.0">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=0.2.0">
+<link rel="icon" href="icons/icon-192.png?v=0.2.1">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=0.2.1">
 <script>try{if(localStorage.getItem('soundboard.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <style id="css">
 :root{--bg:#16171d;--panel:#22242d;--soft:#30333f;--line:#4a4e5e;--ink:#f3f3f6;--mut:#b0b4c3;--hit:#fff;--hitink:#1b1c22;--dark:#1b1c22;--main:#ffd23f;--bad:#ff7a6b;--ok:#6fd36b;
@@ -42,7 +42,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:8px;background:var(--ink);border:0}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:8px;background:var(--ink);border:0}
 
-.folders{flex:none;display:flex;gap:8px;padding:0 12px 10px;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x}
+.folders{flex:none;display:flex;gap:8px;padding:0 12px 10px;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x;scroll-padding-inline:12px}
 .folders::-webkit-scrollbar{display:none}
 .folders button{flex:none;min-width:56px;height:44px;border-radius:12px;background:var(--soft);padding:0 16px;white-space:nowrap}
 .folders button:first-child{margin-inline-start:auto}.folders button:last-child{margin-inline-end:auto}
@@ -85,7 +85,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:8px;bac
 .tiny.select .pad .ck{width:22px;height:22px;top:2px;inset-inline-end:2px;border-width:2px}
 .edit .pad.drag{z-index:5;cursor:grabbing;pointer-events:none;border-style:solid}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+.empty[hidden]{display:none}
 .empty svg{width:72px;height:72px;color:var(--mut)}
+.empty.line{color:var(--mut);font-size:18px;text-align:center;pointer-events:none}.empty.line>:not(#e0){display:none}
 
 .foot{flex:none;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px;position:relative}
 .foot .btn{min-height:44px;background:none;color:var(--mut);padding:0 12px;position:relative}
@@ -288,7 +290,7 @@ if(typeof document==='undefined')onmessage=e=>{const{id,job}=e.data;try{const r=
 
 <script id="app">
 'use strict';
-const VERSION='0.2.0';
+const VERSION='0.2.1';
 const T={add:'הוספה',stop:'עצירה',vol:'עוצמה כללית',edit:'עריכה',done:'סיום',mini:'חלון קטן',set:'הגדרות',close:'סגירה',cancel:'ביטול',save:'שמירה',ok:'אישור',del:'מחיקה',
  addT:'הוספת סאונד',file:'קובץ',rec:'הקלטה',drop:'לשחרר כאן',starters:'סאונדים להתחלה',
  editT:'עריכת סאונד',play:'האזנה',silBack:'החזרת השקט',silCut:'חיתוך השקט',zoomIn:'תקריב',zoomOut:'הכול',name:'שם',color:'צבע',icon:'ציור',key:'מקש',noKey:'ללא',stack:'אפשר ברצף',gain:'עוצמה',start:'התחלה',end:'סוף',
@@ -300,9 +302,9 @@ const T={add:'הוספה',stop:'עצירה',vol:'עוצמה כללית',edit:'ע
  remind:'יש שינויים בלי גיבוי',bkNow:'גיבוי',
  eRead:'הדפדפן לא מצליח לקרוא את הקובץ. להמיר אותו ל-MP3 או WAV ולהוסיף שוב.',eNoAudio:'אין שמע בסרטון הזה. לבחור סרטון אחר או קובץ שמע.',eSilent:'הקובץ שקט לגמרי. לבדוק שזה הקובץ הנכון.',eLong:'הסאונד ארוך מ-10 דקות. לקצר אותו ולהוסיף שוב.',eEmpty:'הקובץ ריק. לשמור או להוריד אותו מחדש ולהוסיף שוב.',
  eSpace:'אין מספיק מקום במכשיר. לפנות מקום ולנסות שוב.',eBk:'זה לא קובץ גיבוי תקין של הסאונדבורד. לבחור קובץ שנגמר ב-‎.soundboard.',eMic:'אין גישה למיקרופון. לאשר מיקרופון לאתר בהגדרות הדפדפן ולנסות שוב.',eDb:'הדפדפן לא מאפשר לשמור במכשיר. לצאת מגלישה פרטית ולפתוח שוב.',ePop:'הדפדפן חסם את החלון הקטן. לאשר חלונות קופצים לאתר.',
- sort:'א-ב',mine:'הסדר שלי',all:'הכול',selAll:'הכול',select:'סימון',move:'העברה',folders:'תיקיות',folder:'תיקייה',noF:'בלי תיקייה',newF:'תיקייה חדשה',create:'יצירה',up:'למעלה',downT:'למטה',
+ sort:'א-ב',mine:'הסדר שלי',all:'הכול',selAll:'הכול',select:'סימון',move:'העברה',folders:'תיקיות',folder:'תיקייה',main:'ראשי',none:f=>f?'אין סאונדים בתיקייה':'אין סאונדים בראשי',newF:'תיקייה חדשה',create:'יצירה',up:'למעלה',downT:'למטה',
  moveT:n=>n===1?'העברת סאונד אחד':`העברת ${n} סאונדים`,moved:(n,f)=>n===1?`סאונד אחד עבר אל ${f}`:`${n} סאונדים עברו אל ${f}`,
- fDel:n=>n===0?'התיקייה ריקה.':n===1?'הסאונד שבה יישאר, בלי תיקייה.':`${n} הסאונדים שבה יישארו, בלי תיקייה.`,fDup:'כבר יש תיקייה בשם הזה',
+ fDel:n=>n===0?'התיקייה ריקה.':n===1?'הסאונד שבה יחזור לראשי.':`${n} הסאונדים שבה יחזרו לראשי.`,fDup:'כבר יש תיקייה בשם הזה',
  even:'ליישר הכול לאותה עוצמה',evenN:n=>n===0?'אין תיקונים ידניים. העוצמות יחושבו מחדש.':n===1?'סאונד אחד תוקן ידנית. התיקון שלו יתאפס.':`${n} סאונדים תוקנו ידנית. התיקונים שלהם יתאפסו.`,evenGo:'ליישר',evenDone:'הכול מיושר',evenBut:'חלשים יותר מהשאר, כדי לא לעוות:',undo:'ביטול היישור',undone:'התיקונים חזרו',
  toF:'העברה לתיקייה',ren:'שינוי שם',nS:n=>`${n} סאונדים`,gone:n=>n===1?'נמחק':`${n} סאונדים נמחקו`,fGone:'התיקייה נמחקה',undoB:'ביטול',
  s1:'בא-דום-טססס',s2:'תשובה נכונה',s3:'טעות',s4:'צופר'};
@@ -347,7 +349,7 @@ const ICONS={ // שם: [ציור, תווית]
  sleep:['<path d="M4 5h7l-7 8h7M14 12h6l-6 7h6"/>','שינה'],
  phone:['<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>','טלפון'],
  mic:['<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>','מיקרופון']};
-const UI={plus:'<path d="M12 4v16M4 12h16"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.500"/>',play:'<path d="M8 5l11 7-11 7z"/>',pen:'<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7L17 10.500"/>',done:'<path d="M5 13l4.500 4.500L19 7"/>',
+const UI={home:'<path d="M4 11l8-7 8 7v9H4z"/>',plus:'<path d="M12 4v16M4 12h16"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.500"/>',play:'<path d="M8 5l11 7-11 7z"/>',pen:'<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7L17 10.500"/>',done:'<path d="M5 13l4.500 4.500L19 7"/>',
  mini:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 10h4v7h-4z"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
  file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M10.500 16.500v-5l4-1v5"/>',down:'<path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/>',up:'<path d="M12 16V5M7 9.500l5-5 5 5M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>',moon:'<path d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>'};
 Object.assign(UI,{folder:'<path d="M3 6.500h6.500l2 2.500H21v10.500H3z"/>',sel:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.500l3 3 5.500-6.500"/>',move:'<path d="M3 6.500h6.500l2 2.500H21v10.500H3zM15.500 14.200h-7M11 11.500l-2.800 2.700 2.800 2.800"/>',updown:'<path d="M7 9.500l5-5 5 5M7 14.500l5 5 5-5"/>',au:'<path d="M12 19V5M6 11l6-6 6 6"/>',ad:'<path d="M12 5v14M6 13l6 6 6-6"/>',even:'<path d="M4 9h16M4 15h16"/>',undo:'<path d="M9 6L4.500 10.500 9 15M5 10.500h9a5 5 0 0 1 0 10h-3"/>'});
@@ -481,7 +483,8 @@ const FKEY='#folders',putFolders=f=>f.put({id:FKEY,list:folders});
 const coll=new Intl.Collator('he',{numeric:true,sensitivity:'base'});
 const lang=n=>{const c=(n.match(/[\p{L}\p{N}]/u)||[''])[0];return/[\u0590-\u05ff]/.test(c)?0:/\p{L}/u.test(c)?1:2};
 const byName=(a,b)=>lang(a.name)-lang(b.name)||coll.compare(a.name,b.name)||a.order-b.order;
-const shown=()=>{const l=cur?sounds.filter(s=>s.folder===cur):sounds;return abc?[...l].sort(byName):l};
+const ALL='*'; // cur: '' ראשי (בלי תיקייה), ALL הכול, אחרת מזהה תיקייה
+const shown=()=>{const l=cur===ALL?sounds:sounds.filter(s=>(s.folder||'')===cur);return abc?[...l].sort(byName):l};
 const sameF=(n,skip)=>folders.find(f=>f.id!==skip&&f.name.toLowerCase()===n.toLowerCase());
 const cleanF=n=>n.replace(/\s+/g,' ').trim().slice(0,24);
 const byId=id=>sounds.find(s=>s.id===id);
@@ -490,7 +493,7 @@ const freeKey=(used=new Set(sounds.map(s=>s.key)))=>KEYS.find(k=>!used.has(k))||
 const cleanName=n=>(n.replace(/\.[^.]{1,5}$/,'').replace(/[_]+|(?<=\S)-(?=\S)/g,' ').replace(/\s+/g,' ').trim()||T.recName).slice(0,60);
 async function addSound(blob,opt={}){
  const{raw,data,type}=await readAudio(blob,opt.wav),on=DSP.onset(chans(raw),raw.sampleRate);
- const m={id:uid(),name:opt.name||T.recName,color:opt.color??least(COLORS.map((_,i)=>i),s=>s.color),icon:opt.icon||least(Object.keys(ICONS).slice(4),s=>s.icon),key:freeKey(),folder:cur,stack:false,adj:0,start:on,end:raw.duration,dur:raw.duration,onset:on,order:sounds.reduce((a,s)=>Math.max(a,s.order+1),0)};
+ const m={id:uid(),name:opt.name||T.recName,color:opt.color??least(COLORS.map((_,i)=>i),s=>s.color),icon:opt.icon||least(Object.keys(ICONS).slice(4),s=>s.icon),key:freeKey(),folder:cur===ALL?'':cur,stack:false,adj:0,start:on,end:raw.duration,dur:raw.duration,onset:on,order:sounds.reduce((a,s)=>Math.max(a,s.order+1),0)};
  const r=await render(raw,m);Object.assign(m,levels(r));
  m.at=m.start+'|'+m.end;await tx('readwrite',(s,f)=>{s.put(m);f.put({id:m.id,data,type,src:opt.src||''})});
  buffers.set(m.id,r.buf);sounds.push(m);return m}
@@ -530,16 +533,17 @@ const board=$('#board');let miniWin=null;
 const roots=()=>miniWin&&!miniWin.closed?[board,miniWin.document.getElementById('board')].filter(Boolean):[board];
 const padHtml=s=>`<button class="pad" data-id="${s.id}" style="--c:${COLORS[s.color]}" aria-label="${esc(s.name)}"><span class="k">${keyLabel(s.key)}</span>${ico(s.icon)}<span class="n"><b></b></span><span class="ck">${ui('done')}</span><span class="bar"><i></i></span></button>`;
 function draw(){
- if(cur&&!folders.some(f=>f.id===cur))setCur('');drawFolders();
+ if(cur&&cur!==ALL&&!folders.some(f=>f.id===cur))setCur('');drawFolders();
  const l=shown();for(const r of roots()){r.innerHTML=l.map(padHtml).join('');layout(r)}
- $('#empty').hidden=l.length>0;$('#e2').hidden=sounds.length>0;paint();paintErr();paintSel()}
+ $('#empty').hidden=l.length>0;$('#empty').classList.toggle('line',sounds.length>0);const t=sounds.length&&!l.length?T.none(cur):'';$('#e0').textContent=t;const mn=miniWin&&!miniWin.closed&&miniWin.document.getElementById('none');if(mn){mn.textContent=t;mn.hidden=!t}paint();paintErr();paintSel()}
 function setCur(id){cur=id;store.set('folder',id||null)}
 const navs=()=>miniWin&&!miniWin.closed?[$('#folders'),miniWin.document.getElementById('folders')].filter(Boolean):[$('#folders')];
 function drawFolders(){for(const n of navs()){n.hidden=!folders.length;const x=n.scrollLeft;
- n.innerHTML=[{id:'',name:T.all},...folders].map(f=>`<button data-f="${f.id}" aria-pressed="${f.id===cur}">${esc(f.name)}</button>`).join('');n.scrollLeft=x}}
-function openFolder(id){if(id===cur)return;setCur(id);picked&&picked.clear();draw();for(const r of roots())r.scrollTop=0;for(const n of navs())n.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+ n.innerHTML=[{id:'',name:T.main},...folders,{id:ALL,name:T.all}].map(f=>`<button data-f="${f.id}" aria-pressed="${f.id===cur}">${esc(f.name)}</button>`).join('');n.scrollLeft=x}}
+function openFolder(id){if(id===cur)return;setCur(id);picked&&picked.clear();draw();for(const r of roots())r.scrollTop=0;showCur()}
+function showCur(){for(const n of navs())n.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 function bindFolders(n){n.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
- n.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-f]');if(b&&b.dataset.f&&e.pointerType!=='touch'&&lastPtr!=='touch')folderMenu(e,b)});
+ n.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-f]');if(b&&e.pointerType!=='touch'&&lastPtr!=='touch')folderMenu(e,b)});
  n.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&n.scrollWidth>n.clientWidth){e.preventDefault();n.scrollLeft-=e.deltaY}},{passive:false})}
 function paintSel(){const n=picked?picked.size:0;for(const p of board.children){const on=!!picked&&picked.has(p.dataset.id);p.classList.toggle('sel',on);picked?p.setAttribute('aria-pressed',on):p.removeAttribute('aria-pressed')}
  $('#movBtn .n2').textContent=n||'';$('#movBtn').disabled=!n}
@@ -550,7 +554,7 @@ function paintFoot(){const on=(id,v)=>{$(id).classList.toggle('off',!v);$(id).ta
 function setSort(v){abc=v;store.set('sort',v?'abc':null);paintFoot();draw()}
 function setPick(v){picked=v?new Set():null;paintFoot();layout(board);paintSel()}
 function layout(r){
- const w=r.ownerDocument.defaultView,main=r===board,list=!main||w.innerWidth<700||w.innerHeight<440,l=shown(),n=l.length;
+ const w=r.ownerDocument.defaultView,main=r===board,list=!main||w.innerWidth<700||w.innerHeight<440,l=[...r.children].map(k=>byId(k.dataset.id)?.name||''),n=l.length; // לפי מה שמצויר, לא לפי shown()
  r.classList.toggle('list',list);r.classList.toggle('pads',!list);r.classList.toggle('edit',main&&editing);r.classList.toggle('select',main&&!!picked);r.classList.toggle('abc',abc);
  r.style.gridTemplateColumns=r.style.gridAutoRows='';
  if(!list&&n){const W=r.clientWidth-24,H=r.clientHeight,G=10;let best=[0,1,1];
@@ -560,7 +564,7 @@ function layout(r){
  r.classList.toggle('tiny',!list&&n>0&&(r.firstChild.clientWidth<140||r.firstChild.clientHeight<120));
  r.classList.toggle('fits',r.scrollHeight<=r.clientHeight+1);
  const ns=[...r.querySelectorAll('.n')],sz=ns.map(e=>[e.clientWidth,e.clientHeight]);
- ns.forEach((e,i)=>{const f=fitName(l[i].name,sz[i][0],sz[i][1],list?18:Math.min(40,sz[i][0]/6));e.firstChild.style.fontSize=f.px+'px';e.firstChild.textContent=f.text})}
+ ns.forEach((e,i)=>{const f=fitName(l[i],sz[i][0],sz[i][1],list?18:Math.min(40,sz[i][0]/6));e.firstChild.style.fontSize=f.px+'px';e.firstChild.textContent=f.text})}
 // הגודל הכי גדול שבו השם נכנס בלי לשבור מילה. אם אין, מורידים מילים שלמות מהסוף
 const mc=document.createElement('canvas').getContext('2d'),fam=getComputedStyle(document.documentElement).getPropertyValue('--font');
 function fitName(text,W,H,max){mc.font='700 100px '+fam;const words=text.split(/\s+/).filter(Boolean),ws=words.map(w=>mc.measureText(w).width/100*1.04),sp=.28,min=13;
@@ -622,8 +626,8 @@ function dragOn(){if(!drag)return;const d=drag,id=d.p.dataset.id;d.on=true;if(pi
 function ghost(e,show){const d=drag;if(!d.move)d.p.style.opacity=show?0:'';if(!show){d.g?.remove();d.g=null;return}
  if(!d.g){d.g=document.createElement('div');d.g.className='ghost';d.g.innerHTML=ico(byId(d.ids[0]).icon)+`<span>${d.ids.length>1?T.nS(d.ids.length):''}</span>`;document.body.append(d.g)}
  const w=d.g.offsetWidth;d.g.style.transform=`translate(${Math.max(4,Math.min(innerWidth-w-4,e.x-w/2))}px,${Math.max(4,e.y+(d.touch?-64:14))}px)`}
-function dropOn(e){const nav=$('#folders'),n=nav.getBoundingClientRect(),inNav=!nav.hidden&&e.y>=n.top-6&&e.y<=n.bottom+4,b=inNav?[...nav.children].find(c=>{const q=c.getBoundingClientRect();return e.x>=q.left-4&&e.x<q.right+4}):null;
- for(const c of nav.children)c.classList.toggle('over',c===b);drag.to=b?b.dataset.f:null;return{inNav,n}}
+function dropOn(e){const nav=$('#folders'),n=nav.getBoundingClientRect(),inNav=!nav.hidden&&e.y>=n.top-6&&e.y<=n.bottom+4,b=inNav?[...nav.children].find(c=>{const q=c.getBoundingClientRect();return c.dataset.f!==ALL&&e.x>=q.left-4&&e.x<q.right+4}):null;
+ for(const c of nav.children)c.classList.toggle('over',c===b);drag.to=b?b.dataset.f:null;drag.nav=inNav;return{inNav,n}}
 function navEdge(e,n){const nav=$('#folders'),v=e.x<n.left+44?-8:e.x>n.right-44?8:0;if(v&&nav.scrollWidth>nav.clientWidth)drag.r=requestAnimationFrame(()=>{if(drag){nav.scrollLeft+=v;dragMove(drag)}})}
 function dragMove(e){cancelAnimationFrame(drag.r);const{inNav,n}=dropOn(e);ghost(e,drag.move||inNav);if(inNav)return navEdge(e,n);if(drag.move){const q=board.getBoundingClientRect(),v=e.y<q.top+30?-6:e.y>q.bottom-40?6:0;if(v&&!board.classList.contains('fits'))drag.r=requestAnimationFrame(()=>{if(drag){board.scrollTop+=v;dragMove(drag)}});return}
  const b=board.getBoundingClientRect(),X=e.x-b.left,Y=e.y-b.top+board.scrollTop,p=drag.p,kids=[...board.children];
@@ -641,6 +645,7 @@ function dragEnd(e){if(brush&&e.pointerId===brush.id){brush=null;return}
  if(!d.on){if(up)d.tap();return}
  if(up&&d.to!=null)return moveTo(d.ids,d.to);
  if(d.move)return;
+ if(!up||d.nav)return draw(); // שחרור בשורת התיקיות שלא על תיקייה, או ביטול: חוזר למקום
  const ids=[...board.children].map(k=>k.dataset.id);if(ids.indexOf(d.p.dataset.id)!==d.from){reorder(ids);saveOrder();draw()}}
 addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
 board.addEventListener('touchmove',e=>{if(drag?.on)e.preventDefault()},{passive:false});
@@ -656,10 +661,10 @@ async function toggleMini(){
  if(!w)return toast(T.ePop);
  const d=w.document,R=document.documentElement;d.documentElement.lang='he';d.documentElement.dir='rtl';d.documentElement.dataset.theme=R.dataset.theme;d.title=T.mini;
  d.head.innerHTML='<meta name="viewport" content="width=device-width">';const st=d.createElement('style');st.textContent=$('#css').textContent;d.head.append(st);
- d.body.className='mini';d.body.innerHTML=`<div class="mt"><button class="btn stop" id="mstop">${ui('stop')}<span>${T.stop}</span></button></div><nav class="folders" id="folders" hidden></nav><main class="wrap"><div class="board list" id="board"></div></main><div class="toast" id="toast" role="status" hidden></div>`;
+ d.body.className='mini';d.body.innerHTML=`<div class="mt"><button class="btn stop" id="mstop">${ui('stop')}<span>${T.stop}</span></button></div><nav class="folders" id="folders" hidden></nav><main class="wrap"><div class="board list" id="board"></div><p class="empty line" id="none" hidden></p></main><div class="toast" id="toast" role="status" hidden></div>`;
  miniWin=w;$('#miniBtn').setAttribute('aria-pressed','true');
  const r=d.getElementById('board');bindDoc(d);bindBoard(r);bindFolders(d.getElementById('folders'));d.getElementById('mstop').addEventListener('pointerdown',stopAll);d.getElementById('mstop').addEventListener('click',stopAll);
- w.addEventListener('resize',()=>layout(r));w.addEventListener('pagehide',()=>{if(miniWin===w){if(menu&&menu.w===w)menu=null;miniWin=null;$('#miniBtn').setAttribute('aria-pressed','false')}});draw()}
+ w.addEventListener('resize',()=>layout(r));w.addEventListener('pagehide',()=>{if(miniWin===w){if(menu&&menu.w===w)menu=null;miniWin=null;$('#miniBtn').setAttribute('aria-pressed','false')}});draw();showCur()}
 addEventListener('pagehide',()=>{try{miniWin?.close()}catch{}});
 
 /* ---------- חלונות. תמיד אלמנט אחד, ולכן רק אחד פתוח ---------- */
@@ -711,7 +716,7 @@ async function openEditor(id){
  <div class="three"><button class="btn main" data-a="play" id="pv">${ui('play')}${T.play}</button><button class="btn" data-a="sil" id="sil">${T.silBack}</button><button class="btn" data-a="zoom" id="zm">${T.zoomIn}</button></div>
  <p class="note" id="nt"></p>
  <div class="two"><label class="fld"><span>${T.key}</span><select class="inp" id="ky">${opts}</select></label><div class="fld"><span>&nbsp;</span><button class="tog" role="switch" aria-checked="${m.stack}" data-a="stack"><i>${ui('done')}</i>${T.stack}</button></div></div></div>
- <div class="col"><div class="${folders.length?'two':'fld'}"><label class="fld"><span>${T.name}</span><input class="inp" id="nm" dir="auto" maxlength="60" value="${esc(m.name)}" autocomplete="off"></label>${folders.length?`<label class="fld"><span>${T.folder}</span><select class="inp" id="fo"><option value="">${T.noF}</option>${folders.map(f=>`<option value="${f.id}" ${f.id===m.folder?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>`:''}</div>
+ <div class="col"><div class="${folders.length?'two':'fld'}"><label class="fld"><span>${T.name}</span><input class="inp" id="nm" dir="auto" maxlength="60" value="${esc(m.name)}" autocomplete="off"></label>${folders.length?`<label class="fld"><span>${T.folder}</span><select class="inp" id="fo"><option value="">${T.main}</option>${folders.map(f=>`<option value="${f.id}" ${f.id===m.folder?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>`:''}</div>
  <div class="fld"><span>${T.color}</span><div class="sw" role="radiogroup" aria-label="${T.color}">${COLORS.map((c,i)=>`<button role="radio" data-a="color" data-v="${i}" style="--c:${c}" aria-label="${COLOR_N[i]}" aria-checked="${i===m.color}">${ui('done')}</button>`).join('')}</div></div>
  <div class="fld"><span>${T.icon}</span><div class="ic" role="radiogroup" aria-label="${T.icon}">${Object.keys(ICONS).map(k=>`<button role="radio" data-a="icon" data-v="${k}" aria-label="${ICONS[k][1]}" aria-checked="${k===m.icon}">${ico(k)}</button>`).join('')}</div></div></div>`;
  const foot=`<button class="btn main" data-a="save" disabled>${T.save}</button><button class="btn" data-a="close">${T.cancel}</button><button class="btn" data-a="del">${ui('trash')}${T.del}</button>`;
@@ -790,19 +795,20 @@ function evenUndo(){let u;try{u=new Map(JSON.parse(store.get('undo','[]')))}catc
 const newRow=()=>`<form class="fr new" id="nf"><input class="inp" id="nfn" maxlength="24" dir="auto" placeholder="${T.newF}" aria-label="${T.newF}" autocomplete="off" enterkeyhint="done"><button class="btn main">${T.create}</button></form><p class="note" id="nt"></p>`;
 const saveFolders=(metas=[])=>{changed();return tx('readwrite',(s,f)=>{metas.forEach(m=>s.put(m));putFolders(f)}).catch(e=>toast(e.message))};
 // יוצר תיקייה מהשדה, או מחזיר את הקיימת כש-reuse
-function makeFolder(reuse){const n=cleanF($('#nfn').value);if(!n){$('#nfn').focus();return null}const o=sameF(n);if(o){if(reuse)return o;$('#nt').textContent=T.fDup;return null}const f={id:uid(),name:n};folders.push(f);return f}
+const taken=n=>n===T.main||n===T.all;
+function makeFolder(reuse){const n=cleanF($('#nfn').value);if(!n){$('#nfn').focus();return null}if(taken(n)){$('#nt').textContent=T.fDup;return null}const o=sameF(n);if(o){if(reuse)return o;$('#nt').textContent=T.fDup;return null}const f={id:uid(),name:n};folders.push(f);return f}
 function openFolders(){
  const row=(f,i)=>`<div class="fr" data-id="${f.id}"><button class="btn" data-a="up" aria-label="${T.up}" ${i?'':'disabled'}>${ui('au')}</button><button class="btn" data-a="down" aria-label="${T.downT}" ${i<folders.length-1?'':'disabled'}>${ui('ad')}</button><input class="inp" maxlength="24" dir="auto" value="${esc(f.name)}" aria-label="${T.name}" autocomplete="off"><button class="btn" data-a="del" aria-label="${T.del}">${ui('trash')}</button></div>`;
  const of=b=>folders.findIndex(f=>f.id===b.closest('.fr').dataset.id),mv=(b,d)=>{const i=of(b);folders.splice(i+d,0,folders.splice(i,1)[0]);saveFolders();drawFolders();openFolders()};
  dialog('fold',T.folders,`<div class="rows">${folders.map(row).join('')}</div>${newRow()}`,'',false,{up:b=>mv(b,-1),down:b=>mv(b,1),del:b=>{const f=folders[of(b)],n=sounds.filter(s=>s.folder===f.id).length;
-  dialog('fold',esc(T.delQ(f.name)).replace(/&quot;/g,'"'),`<p class="msg">${T.fDel(n)}</p>`,`<button class="btn bad" data-a="go">${T.del}</button><button class="btn" data-a="back">${T.cancel}</button>`,false,{back:openFolders,go:async()=>{const ch=sounds.filter(s=>s.folder===f.id);ch.forEach(s=>s.folder='');folders=folders.filter(x=>x!==f);await saveFolders(ch);draw();openFolders()}})}});
- dlg.querySelectorAll('.fr[data-id] input').forEach(x=>{x.onkeydown=e=>{if(e.key==='Enter')x.blur()};x.onchange=()=>{const f=folders[of(x)],n=cleanF(x.value);if(!f)return;if(!n||sameF(n,f.id)){x.value=f.name;$('#nt').textContent=n?T.fDup:'';return}$('#nt').textContent='';x.value=f.name=n;saveFolders();draw()}});
+  dialog('fold',esc(T.delQ(f.name)).replace(/&quot;/g,'"'),`<p class="msg">${T.fDel(n)}</p>`,`<button class="btn bad" data-a="go">${T.del}</button><button class="btn" data-a="back">${T.cancel}</button>`,false,{back:openFolders,go:async()=>{const ch=sounds.filter(s=>s.folder===f.id);ch.forEach(s=>s.folder='');folders=folders.filter(x=>x!==f);draw();await saveFolders(ch);openFolders()}})}});
+ dlg.querySelectorAll('.fr[data-id] input').forEach(x=>{x.onkeydown=e=>{if(e.key==='Enter')x.blur()};x.onchange=()=>{const f=folders[of(x)],n=cleanF(x.value);if(!f)return;if(!n||taken(n)||sameF(n,f.id)){x.value=f.name;$('#nt').textContent=n?T.fDup:'';return}$('#nt').textContent='';x.value=f.name=n;saveFolders();draw()}});
  $('#nf').onsubmit=e=>{e.preventDefault();if(makeFolder()){saveFolders();draw();openFolders();$('#nfn').focus()}}}
 async function moveTo(ids,to){
  const ch=ids.map(byId).filter(s=>s&&(s.folder||'')!==to),old=ch.map(s=>[s.id,s.folder||'']),f=folders.find(f=>f.id===to);if(picked)picked.clear();
  if(!ch.length){saveFolders();return draw()}
- ch.forEach(s=>s.folder=to);await saveFolders(ch);draw();
- undoable(T.moved(ch.length,f?f.name:T.noF),async()=>{const back=old.map(([id,o])=>{const s=byId(id);if(s)s.folder=folders.some(f=>f.id===o)?o:'';return s}).filter(Boolean);await saveFolders(back);draw()})}
+ ch.forEach(s=>s.folder=to);draw();await saveFolders(ch);
+ undoable(T.moved(ch.length,f?f.name:T.main),async()=>{const back=old.map(([id,o])=>{const s=byId(id);if(s)s.folder=folders.some(f=>f.id===o)?o:'';return s}).filter(Boolean);draw();await saveFolders(back)})}
 /* מחיקה עם ביטול: הקובץ, המקש, התיקייה והמקום נשמרים בזיכרון עד הפעולה הבאה */
 async function removeSounds(ids){
  const set=new Set(ids),gone=sounds.map((s,i)=>({s,i})).filter(x=>set.has(x.s.id));if(!gone.length)return;
@@ -813,8 +819,8 @@ async function removeSounds(ids){
   sounds.forEach((s,i)=>s.order=i);
   try{await tx('readwrite',(a,b)=>{gone.forEach(x=>x.f&&b.put(x.f));sounds.forEach(s=>a.put(s))})}catch(e){toast(e.message)}
   gone.forEach(x=>x.b&&buffers.set(x.s.id,x.b));changed();draw();loadAll()})}
-async function removeFolder(f){const i=folders.indexOf(f),ch=sounds.filter(s=>s.folder===f.id),was=cur;ch.forEach(s=>s.folder='');folders=folders.filter(x=>x!==f);await saveFolders(ch);draw();
- undoable(T.fGone,async()=>{folders.splice(Math.min(i,folders.length),0,f);const l=ch.map(s=>byId(s.id)).filter(s=>s&&!s.folder);l.forEach(s=>s.folder=f.id);await saveFolders(l);if(was===f.id)setCur(was);draw()})}
+async function removeFolder(f){const i=folders.indexOf(f),ch=sounds.filter(s=>s.folder===f.id),was=cur;ch.forEach(s=>s.folder='');folders=folders.filter(x=>x!==f);draw();await saveFolders(ch);
+ undoable(T.fGone,async()=>{folders.splice(Math.min(i,folders.length),0,f);const l=ch.map(s=>byId(s.id)).filter(s=>s&&!s.folder);l.forEach(s=>s.folder=f.id);if(was===f.id)setCur(was);draw();await saveFolders(l)})}
 /* ---------- תפריט קליק ימני. נפתח בחלון שבו לחצו ---------- */
 let menu=null;
 function closeMenu(){if(!menu)return;const m=menu;menu=null;m.el.remove();m.veil.remove();m.w.removeEventListener('resize',closeMenu);m.w.removeEventListener('blur',m.blur)}
@@ -829,14 +835,14 @@ function fillMenu(title,items,form){const{el:m,w,x,y}=menu;m.innerHTML=`<p><bdi>
  const i=m.querySelector('input');i?(i.focus(),i.select()):m.focus({preventScroll:true})}
 function padMenu(e,p){if(drag){clearTimeout(drag.timer);drag=null}brush=null;const id=p.dataset.id,ids=picked&&picked.has(id)?[...picked]:[id],many=ids.length>1,title=many?T.nS(ids.length):byId(id).name;openMenu(e,p);
  const run=f=>()=>{closeMenu();f()},to=f=>run(()=>moveTo(ids,f)),
- fresh=()=>fillMenu(T.newF,[],{value:'',ok:T.create,go:n=>{if(!n)return'';let f=sameF(n);if(!f)folders.push(f={id:uid(),name:n});closeMenu();moveTo(ids,f.id)}}),
- dirs=()=>fillMenu(T.toF,[...folders.map(f=>['folder',f.name,to(f.id),ids.every(i=>byId(i).folder===f.id)]),['x',T.noF,to(''),ids.every(i=>!byId(i).folder)],['plus',T.newF,fresh]]);
+ fresh=()=>fillMenu(T.newF,[],{value:'',ok:T.create,go:n=>{if(!n)return'';if(taken(n))return T.fDup;let f=sameF(n);if(!f)folders.push(f={id:uid(),name:n});closeMenu();moveTo(ids,f.id)}}),
+ dirs=()=>fillMenu(T.toF,[['home',T.main,to(''),ids.every(i=>!byId(i).folder)],...folders.map(f=>['folder',f.name,to(f.id),ids.every(i=>byId(i).folder===f.id)]),['plus',T.newF,fresh]]);
  fillMenu(title,[['pen',T.edit,run(()=>{if(dlg.open)closeDlg();window.focus();openEditor(id)}),many],['move',T.toF,dirs],['trash',T.del,run(()=>removeSounds(ids))]])}
 function folderMenu(e,b){const f=folders.find(x=>x.id===b.dataset.f);if(!f)return;openMenu(e,b);
- fillMenu(f.name,[['pen',T.ren,()=>fillMenu(T.ren,[],{value:f.name,ok:T.save,go:n=>{if(!n)return'';if(sameF(n,f.id))return T.fDup;f.name=n;saveFolders();closeMenu();draw()}})],['trash',T.del,()=>{closeMenu();removeFolder(f)}]])}
+ fillMenu(f.name,[['pen',T.ren,()=>fillMenu(T.ren,[],{value:f.name,ok:T.save,go:n=>{if(!n)return'';if(taken(n)||sameF(n,f.id))return T.fDup;f.name=n;saveFolders();closeMenu();draw()}})],['trash',T.del,()=>{closeMenu();removeFolder(f)}]])}
 function openMove(){const ids=[...picked];if(!ids.length)return;
  const go=f=>{closeDlg();moveTo(ids,f?f.id:'')};
- dialog('move',T.moveT(ids.length),`<div class="pickf">${folders.map(f=>`<button class="btn" data-a="to" data-v="${f.id}">${esc(f.name)}</button>`).join('')}${folders.length?`<button class="btn cur" data-a="to" data-v="">${T.noF}</button>`:''}</div>${newRow()}`,'',false,{to:b=>go(folders.find(f=>f.id===b.dataset.v))});
+ dialog('move',T.moveT(ids.length),`<div class="pickf">${folders.length?`<button class="btn cur" data-a="to" data-v="">${T.main}</button>`:''}${folders.map(f=>`<button class="btn" data-a="to" data-v="${f.id}">${esc(f.name)}</button>`).join('')}</div>${newRow()}`,'',false,{to:b=>go(folders.find(f=>f.id===b.dataset.v))});
  $('#nf').onsubmit=e=>{e.preventDefault();const f=makeFolder(true);if(f)go(f)}}
 function setTheme(t){document.documentElement.dataset.theme=t;store.set('theme',t);$('meta[name=theme-color]').content=t==='light'?'#f1f1ee':'#16171d';if(miniWin&&!miniWin.closed)miniWin.document.documentElement.dataset.theme=t}
 const MAGIC='SOUNDBOARD1\n';
@@ -880,7 +886,7 @@ $('#selBtn').innerHTML=ui('sel')+`<span class="t">${T.select}</span>`;$('#selBtn
 $('#folBtn').innerHTML=ui('folder')+`<span class="t">${T.folders}</span>`;$('#folBtn').setAttribute('aria-label',T.folders);$('#folBtn').onclick=openFolders;
 $('#movBtn').innerHTML=ui('move')+`<span class="t">${T.move}</span><span class="n2"></span>`;$('#movBtn').setAttribute('aria-label',T.move);$('#movBtn').onclick=openMove;
 $('#editBtn').onclick=()=>setEdit(!editing);$('#ver').textContent=VERSION;$('#drop').textContent=T.drop;
-$('#empty').innerHTML=ico('note')+`<button class="btn main" id="e1">${T.add}</button><button class="btn" id="e2">${T.starters}</button>`;$('#e1').onclick=openAdd;$('#e2').onclick=async e=>{e.target.disabled=true;await starters();draw();e.target.disabled=false};
+$('#empty').innerHTML=ico('note')+`<p id="e0"></p><button class="btn main" id="e1">${T.add}</button><button class="btn" id="e2">${T.starters}</button>`;$('#e1').onclick=openAdd;$('#e2').onclick=async e=>{e.target.disabled=true;await starters();draw();e.target.disabled=false};
 $('#pick').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};$('#pickBk').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importAsk(f)};
 let dragN=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
 addEventListener('dragenter',e=>{if(hasFiles(e)){e.preventDefault();dragN++;if(!dlg.open)$('#drop').hidden=false}});
@@ -891,7 +897,7 @@ addEventListener('pageshow',revive);addEventListener('focus',revive);
 bindDoc(document);bindBoard(board);bindFolders($('#folders'));new ResizeObserver(()=>{if(!drag)layout(board);ed?.redraw?.()}).observe(board);
 setEdit(false);setVol(+store.get('vol','100'));setTheme(document.documentElement.dataset.theme);dirtyDot();makeCtx();
 const boot=(async()=>{try{await openDb();sounds=(await dbAll()).sort((a,b)=>a.order-b.order);folders=(await dbFile(FKEY))?.list||[]}catch(e){console.warn(e);return toast(T.eDb)}
- if(!sounds.length&&!store.get('init'))await starters();store.set('init','1');draw();await loadAll()})();
+ if(!sounds.length&&!store.get('init'))await starters();store.set('init','1');draw();showCur();await loadAll()})();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 </script>
 </body>

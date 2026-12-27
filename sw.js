@@ -1,5 +1,5 @@
 // מטמון לעבודה בלי אינטרנט. להעלות VERSION יחד עם שם קובץ ה-HTML
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const PREFIX = 'soundboard-'; // אותו דומיין משותף לפרויקטים אחרים ב-GitHub Pages, לכן מוחקים רק את שלנו
 const CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', `soundboard-v${VERSION}.html`, 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-mask-512.png'];
