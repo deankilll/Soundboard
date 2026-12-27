@@ -1,0 +1,19 @@
+# סאונדים וגיבויים לעולם לא נכנסים למאגר
+*.mp3
+*.m4a
+*.aac
+*.wav
+*.aif
+*.aiff
+*.caf
+*.ogg
+*.opus
+*.flac
+*.webm
+*.mp4
+*.m4v
+*.mov
+*.soundboard
+tests/.tmp/
+node_modules/
+.DS_Store
