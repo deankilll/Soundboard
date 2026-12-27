@@ -181,7 +181,7 @@ if (!PART) (async () => {
   if (is('mini')) {
   console.log('\n— חלון קטן');
   q = await mk({ viewport: { width: 1440, height: 900 } }); forty(); await add(q, fs.readdirSync(f('forty')).map(x => 'forty/' + x)); await close(q); console.log('   Document PiP בדפדפן הבדיקה:', await q.evaluate(() => canPip));
-  const pop = q.context().waitForEvent('page', { timeout: 8000 }).catch(() => null); await q.click('#miniBtn'); const m = await pop; await sleep(300); ok(m, 'חלון קטן אמיתי נפתח');
+  await q.bringToFront(); await sleep(300); await q.click('#miniBtn'); let m; for (let i = 0; i < 40 && !m; i++) { await sleep(100); m = q.context().pages().find(x => x !== q); } await sleep(300); ok(m, 'חלון קטן אמיתי נפתח');
   ok(await q.evaluate(() => !!miniWin && miniWin.document.querySelectorAll('.pad').length === 40), 'נפתח עם כל הסאונדים', await q.evaluate(() => miniWin && miniWin.innerWidth + '×' + miniWin.innerHeight));
   if (m) { await m.setViewportSize({ width: 240, height: 700 }); await sleep(100); await m.locator('.pad').nth(1).click(); await sleep(50); ok(await q.evaluate(() => voices.length === 1 && voices[0].id === sounds[1].id && miniWin.document.querySelectorAll('.pad.on').length === 1), 'לחיצה בחלון הקטן מנגנת'); await m.screenshot({ path: path.join(SHOTS, 'mini.png') }); await m.keyboard.press('Space'); ok(await q.evaluate(() => !voices.length), 'רווח בחלון הקטן עוצר'); }
   await q.click('#miniBtn'); await sleep(200); ok(await q.evaluate(() => !miniWin), 'נסגר בלחיצה שנייה');
